@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生档案 | Life Documents</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f4f8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(15, 34, 58, 0.08);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .header {
+            background: linear-gradient(90deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header h1 i {
+            font-size: 24px;
+        }
+        .backup-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-backup { background: #06d6a0; color: white; }
+        .btn-import { background: #f77f00; color: white; }
+        .btn-add { background: #3b82f6; color: white; }
+        
+        .btn-edit, .btn-delete {
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+            font-size: 12px !important;
+            min-width: 30px !important;
+            height: 24px !important;
+            justify-content: center !important;
+        }
+        .btn-edit { background: #10b981; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .search-bar {
+            padding: 16px 30px;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-bar input, .search-bar select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.9);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 20px;
+        }
+        .tab {
+            padding: 16px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #64748b;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .tab.active {
+            border-bottom: 3px solid #4361ee;
+            color: #4361ee;
+            background: white;
+        }
+        .content {
+            padding: 30px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+        }
+        td {
+            color: #475569;
+            text-align: left;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 4px !important;
+            justify-content: center;
+        }
+        
+        .total-row {
+            background: #fef3c7;
+            font-weight: bold;
+            color: #92400e;
+        }
+        .summary-row {
+            background: #dbeafe;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .grand-total-row {
+            background: #fef3c7;
+            font-weight: bold;
+            color: #92400e;
+            font-size: 16px;
+        }
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+            font-size: 16px;
+        }
+        input[type="file"] { display: none; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+        }
+        .modal-content h3 {
+            margin-bottom: 16px;
+            color: #334155;
+        }
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #64748b;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .modal-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .file-link {
+            color: #3b82f6;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .file-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        #lifeModal .form-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        #portModal .form-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        #healthModal .form-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        #cashflowModal .form-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        /* 家族树样式 */
+        .family-tree {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            min-height: 500px;
+            margin-top:20px;
+        }
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            margin: 20px 0;
+        }
+        .tree-person {
+            background: #4361ee;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin: 0 10px;
+        }
+        .tree-person.male {
+            background: #3b82f6;
+        }
+        .tree-person.female {
+            background: #ec4899;
+        }
+        .tree-person.unknown {
+            background: #64748b;
+        }
+        .tree-children {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            margin-top: 30px;
+        }
+        .tree-children::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            width: 80%;
+            height: 2px;
+            background: #cbd5e1;
+        }
+        .tree-node::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            width: 2px;
+            height: 20px;
+            background: #cbd5e1;
+        }
+        .relation-tag {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        .major-tag {
+            font-size: 11px;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-top: 3px;
+            display: inline-block;
+        }
+
+        /* 时间轴线样式 */
+        .timeline-container {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+        .timeline-year-row {
+            display: flex;
+            border-bottom: 2px solid #000;
+            margin-bottom: 5px;
+        }
+        .timeline-year-header {
+            width: 120px;
+            background: #000;
+            color: #fff;
+            font-weight: bold;
+            padding: 8px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .timeline-months {
+            display: flex;
+            flex: 1;
+        }
+        .timeline-month-cell {
+            flex: 1;
+            min-width: 40px;
+            border: 1px solid #ddd;
+            text-align: center;
+            padding: 4px;
+            font-size: 12px;
+        }
+        .timeline-content-row {
+            display: flex;
+            margin-bottom: 2px;
+            position: relative;
+        }
+        .timeline-content-label {
+            width: 120px;
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .timeline-content-cells {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+        .timeline-block {
+            position: absolute;
+            height: 90%;
+            border-radius: 2px;
+            padding: 2px 4px;
+            font-size: 11px;
+            color: #000;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            z-index: 1;
+        }
+        /* 时间轴色块样式（匹配原图颜色） */
+        .color-yellow { background: #ffff00; }
+        .color-green { background: #00ff00; }
+        .color-blue { background: #00ffff; }
+        .color-pink { background: #ffc0cb; }
+        .color-orange { background: #ffa500; }
+        .color-grey { background: #d3d3d3; }
+        .color-purple { background: #9932cc; }
+        .color-red { background: #ff0000; }
+        .color-brown { background: #a52a2a; }
+        .color-lightblue { background: #87ceeb; }
+        .color-darkblue { background: #00008b; }
+        .color-lime { background: #90ee90; }
+
+        /* 新增：数据总览模块样式 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .overview-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4eaf5 100%);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .overview-card h3 {
+            color: #4361ee;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+        .overview-card h3 i {
+            font-size: 20px;
+        }
+        .overview-card .count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3748;
+            margin: 8px 0;
+        }
+        .overview-card .desc {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .tab {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+            .content { padding: 16px; }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .tree-children {
+                flex-wrap: wrap;
+            }
+            .tree-node {
+                margin: 10px;
+            }
+            .timeline-year-header {
+                width: 80px;
+                font-size: 14px;
+            }
+            .timeline-content-label {
+                width: 80px;
+                font-size: 10px;
+            }
+            .timeline-block {
+                font-size: 9px;
+            }
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+            .overview-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-book-open"></i> 扶苏的人生档案 Life Documents</h1>
+            <div class="backup-group">
+                <button class="btn btn-backup" id="backupBtn"><i class="fas fa-download"></i> 备份数据</button>
+                <button class="btn btn-import" id="importBtn"><i class="fas fa-upload"></i> 导入数据</button>
+                <input type="file" id="importFile" accept=".json">
+                <button class="btn btn-add" id="addBtn"><i class="fas fa-plus"></i> 新增</button>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="搜索关键字/备注/学校/专业...">
+            <select id="yearFilter">
+                <option value="">全部年份</option>
+                <option value="1992">1992</option>
+                <option value="1997">1997</option>
+                <option value="1998">1998</option>
+                <option value="1999">1999</option>
+                <option value="2000">2000</option>
+                <option value="2002">2002</option>
+                <option value="2003">2003</option>
+                <option value="2005">2005</option>
+                <option value="2008">2008</option>
+                <option value="2009">2009</option>
+                <option value="2011">2011</option>
+                <option value="2012">2012</option>
+                <option value="2013">2013</option>
+                <option value="2014">2014</option>
+                <option value="2015">2015</option>
+                <option value="2016">2016</option>
+                <option value="2017">2017</option>
+                <option value="2018">2018</option>
+                <option value="2020">2020</option>
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+            </select>
+        </div>
+        <div class="tabs">
+            <div class="tab" data-tab="life">①人生档案</div>
+            <div class="tab" data-tab="diary">②日记索引</div>
+            <div class="tab" data-tab="work">③工作学习</div>
+            <div class="tab" data-tab="port">④口岸记录</div>
+            <div class="tab" data-tab="asset">⑤电子产品</div>
+            <div class="tab" data-tab="health">⑥健康密保</div>
+            <div class="tab" data-tab="relation">⑦人际关系</div>
+            <div class="tab" data-tab="cashflow">⑧资产负债</div>
+            <div class="tab" data-tab="timeline">⑨时间轴线</div>
+            <div class="tab" data-tab="family">⑩数据总览</div>
+        </div>
+        <div class="content">
+            <div class="table-wrap" id="tableContainer"></div>
+        </div>
+    </div>
+
+    <!-- 日记编辑弹窗 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">编辑日记</h3>
+            <div class="form-group">
+                <label>地点</label>
+                <input type="text" id="editLocation">
+            </div>
+            <div class="form-group">
+                <label>日期</label>
+                <input type="text" id="editDate">
+            </div>
+            <div class="form-group">
+                <label>星期</label>
+                <input type="text" id="editWeek">
+            </div>
+            <div class="form-group">
+                <label>关键字</label>
+                <input type="text" id="editKeyword">
+            </div>
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="editRemark" rows="4"></textarea>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="cancelBtn">取消</button>
+                <button class="btn btn-backup" id="saveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工作学习编辑弹窗 -->
+    <div class="modal" id="workModal">
+        <div class="modal-content">
+            <h3 id="workModalTitle">新增学习/工作记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>类型</label>
+                    <input type="text" id="workType" placeholder="如：小学、初中、硕士、教授等">
+                </div>
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="text" id="workStartDate" placeholder="如：1997-09-01">
+                </div>
+                <div class="form-group">
+                    <label>结束日期</label>
+                    <input type="text" id="workEndDate" placeholder="如：1998-06-30">
+                </div>
+                <div class="form-group">
+                    <label>天数</label>
+                    <input type="text" id="workDays" placeholder="如：302">
+                </div>
+                <div class="form-group">
+                    <label>学校/单位</label>
+                    <input type="text" id="workSchool" placeholder="如：大连兴文小学">
+                </div>
+                <div class="form-group">
+                    <label>专业</label>
+                    <input type="text" id="workMajor" placeholder="如：建筑学、图形学等">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <input type="text" id="workAddress" placeholder="详细地址">
+                </div>
+                <div class="form-group">
+                    <label>费用/学费</label>
+                    <input type="text" id="workCost" placeholder="如：¥2000、£5104等">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="workCancelBtn">取消</button>
+                <button class="btn btn-backup" id="workSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 资产编辑弹窗 -->
+    <div class="modal" id="assetModal">
+        <div class="modal-content">
+            <h3 id="assetModalTitle">新增资产/负债记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>类型</label>
+                    <input type="text" id="assetType" placeholder="如：现金、存款、负债等">
+                </div>
+                <div class="form-group">
+                    <label>名称</label>
+                    <input type="text" id="assetName" placeholder="如：英镑现金、汇丰储蓄账户">
+                </div>
+                <div class="form-group">
+                    <label>金额</label>
+                    <input type="text" id="assetAmount" placeholder="如：£1,200、-£850">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="assetRemark" placeholder="补充说明">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="assetCancelBtn">取消</button>
+                <button class="btn btn-backup" id="assetSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 人生档案编辑弹窗 -->
+    <div class="modal" id="lifeModal">
+        <div class="modal-content">
+            <h3 id="lifeModalTitle">编辑档案记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="lifeCategory">
+                        <option value="haibin">海滨</option>
+                        <option value="common">共同</option>
+                        <option value="video">视频档案</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>文件名称</label>
+                    <input type="text" id="lifeFileName" placeholder="如：2025 海滨日记">
+                </div>
+                <div class="form-group">
+                    <label>文件路径/链接</label>
+                    <input type="text" id="lifeFileUrl" placeholder="如：/docs/2025_haibin_diary.pdf">
+                </div>
+                <div class="form-group">
+                    <label>页数/大小</label>
+                    <input type="text" id="lifePages" placeholder="页数（文档）或大小（视频）">
+                </div>
+                <div class="form-group">
+                    <label>时长（视频）</label>
+                    <input type="text" id="lifeDuration" placeholder="如：3:09">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="lifeCancelBtn">取消</button>
+                <button class="btn btn-backup" id="lifeSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 口岸记录编辑弹窗 -->
+    <div class="modal" id="portModal">
+        <div class="modal-content">
+            <h3 id="portModalTitle">新增口岸记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="portRemark" placeholder="如：008464221">
+                </div>
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="text" id="portStartDate" placeholder="如：2013-06-18">
+                </div>
+                <div class="form-group">
+                    <label>截止日期</label>
+                    <input type="text" id="portEndDate" placeholder="如：2013-12-13">
+                </div>
+                <div class="form-group">
+                    <label>天数</label>
+                    <input type="text" id="portDays" placeholder="如：178">
+                </div>
+                <div class="form-group">
+                    <label>地点</label>
+                    <input type="text" id="portLocation" placeholder="如：英国伯恩">
+                </div>
+                <div class="form-group">
+                    <label>事件</label>
+                    <input type="text" id="portEvent" placeholder="如：本科学习">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="portCancelBtn">取消</button>
+                <button class="btn btn-backup" id="portSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 健康密保编辑弹窗 -->
+    <div class="modal" id="healthModal">
+        <div class="modal-content">
+            <h3 id="healthModalTitle">新增健康记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>成员</label>
+                    <input type="text" id="healthMember" placeholder="如：扶苏">
+                </div>
+                <div class="form-group">
+                    <label>时间</label>
+                    <input type="text" id="healthYear" placeholder="如：2013">
+                </div>
+                <div class="form-group">
+                    <label>体重</label>
+                    <input type="text" id="healthWeight" placeholder="如：60kg、69~71kg">
+                </div>
+                <div class="form-group">
+                    <label>医疗情况</label>
+                    <input type="text" id="healthMedical" placeholder="如：治牙、智齿疼">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="healthCancelBtn">取消</button>
+                <button class="btn btn-backup" id="healthSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 人际关系编辑弹窗 -->
+    <div class="modal" id="relationModal">
+        <div class="modal-content">
+            <h3 id="relationModalTitle">新增家族成员</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="relationName" placeholder="如：扶雪莹">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="relationGender">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                        <option value="未知">未知</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>关系</label>
+                    <input type="text" id="relationShip" placeholder="如：堂妹、大爷">
+                </div>
+                <div class="form-group">
+                    <label>专业/职业</label>
+                    <input type="text" id="relationMajor" placeholder="如：服装、金融">
+                </div>
+                <div class="form-group">
+                    <label>父节点ID（选填）</label>
+                    <input type="number" id="relationParentId" placeholder="上级成员ID，根节点填0">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="relationCancelBtn">取消</button>
+                <button class="btn btn-backup" id="relationSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 资产负债编辑弹窗 -->
+    <div class="modal" id="cashflowModal">
+        <div class="modal-content">
+            <h3 id="cashflowModalTitle">新增资产负债记录</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>大类</label>
+                    <input type="text" id="cashflowCategory" placeholder="如：银行账户、投资、房产等">
+                </div>
+                <div class="form-group">
+                    <label>项目名称</label>
+                    <input type="text" id="cashflowName" placeholder="如：劳埃德银行账户、英国贝尔法斯特别墅等">
+                </div>
+                <div class="form-group">
+                    <label>英镑金额</label>
+                    <input type="text" id="cashflowGbp" placeholder="如：£2,000.00、£132,500.00">
+                </div>
+                <div class="form-group">
+                    <label>人民币金额</label>
+                    <input type="text" id="cashflowCny" placeholder="如：¥18,000.00、¥1,192,500.00">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="cashflowRemark" placeholder="补充说明（选填）">
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" id="cashflowCancelBtn">取消</button>
+                <button class="btn btn-backup" id="cashflowSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let appData = {
+            life: {
+                haibin: {
+                    label: "海滨",
+                    items: [
+                        { id: 1, name: "2025 海滨日记", pages: 68, url: "/docs/2025_haibin_diary.pdf" },
+                        { id: 2, name: "2024 海滨日记", pages: 59, url: "/docs/2024_haibin_diary.pdf" },          
+                    ],
+                    total: 4647
+                },
+                common: {
+                    label: "共同",
+                    items: [
+                        { id: 1, name: "2025 博士论文", pages: 181, url: "/docs/2025_phd_thesis.pdf" },
+                        { id: 2, name: "2025 保险信息", pages: 44, url: "/docs/2025_insurance.pdf" },
+                    ],
+                    total: 2170
+                },
+                video: {
+                    label: "视频档案",
+                    items: [
+                        { id: 1, name: "000 百个瞬间", duration: "3:09", size: 111, url: "/videos/000_hundred_moments.mp4" },
+                        { id: 2, name: "001 生活日常视频", duration: "2:31", size: 89, url: "/videos/001_daily_life.mp4" },
+                    ],
+                    totalSize: 3566.5
+                },
+                summary: { totalPages: 9493, currentTime: "3/14/2026 12:09" }
+            },
+            diary: [
+                { id: 1, location: "阿拉木图", date: "2013年6月17日", week: "星期一", keyword: "第一次到伦敦", remark: "在大外退寝和李姣卢俊安告别后做上了去英国的飞机，阿拉木图转机.发了第一个微信朋友圈○。" },
+                { id: 2, location: "伯恩茅斯", date: "2013年6月18日", week: "星期二", keyword: "伯恩入住寄宿家庭", remark: "坐大巴从希思罗到了伯恩茅斯，然后打车到了寄宿家庭地址：10 Morden Rd, Bournemouth BH9 2SB，四口人 Abi Boyce Lee, Ebony, Isabella, 晚餐Pasta，晚饭后男主人开车带看了下语言学校，还因为超速收到了一张罚单。" },
+            ],
+            asset: [
+                { id: 1, type: "电脑", name: "Surface pro (2018) Win 11", amount: "N/A", remark: "CPU i7-8650U @1.90GHz 2.11GHz, RAM 16.0GB, GTX 1060 12.0GB, 1TB SSD (Zarbi/SJ Bian)" },
+                { id: 2, type: "电脑", name: "HP Workstation (2017) Ubuntu 22.04.2", amount: "N/A", remark: "CPU Xeon(R) Silver 4108 @1.80GHz ×16, RAM 64.0GB, RTX 2080 16.0GB, 3.0TB (BU/Funclex)" },
+                { id: 27, type: "手机小计", name: "所有手机合计", amount: "¥37,764.00", remark: "共18部手机" }
+            ],
+            // 工作学习中id（仅保留前17条）
+            work: [
+                { id: 1, type: "小学", startDate: "1997-09-01", endDate: "1998-06-30", days: 302, school: "大连兴文小学", major: "N/A", address: "沙河口区西山街89号", cost: "N/A" },
+                { id: 2, type: "小学", startDate: "1998-09-01", endDate: "1999-06-30", days: 302, school: "沈阳音乐学院附小", major: "小提琴", address: "大东区二台子街道联合路198号", cost: "N/A" },
+            ],
+            port: [
+                { id: 1, remark: "008464221", startDate: "2013-06-18", endDate: "2013-12-13", days: 178, location: "英国伯恩", event: "本科学习" },
+                { id: 2, remark: "RC6742051", startDate: "2013-12-13", endDate: "2014-01-02", days: 20, location: "中国大连", event: "寒假回国" },
+                { id: 34, remark: "RV865882", startDate: "2025-12-24", endDate: "2026-03-24", days: 90, location: "英国伦敦", event: "总结" }
+            ],
+            health: [
+                { id: 1, member: "扶苏", year: "2013", weight: "60kg", medical: "治牙" },
+                { id: 2, member: "扶苏", year: "2014", weight: "60kg", medical: "" }, 
+                { id: 14, member: "扶苏", year: "2026", weight: "70kg", medical: "" }
+            ],
+            relation: [
+                { id: 1, name: "扶大爷", gender: "男", relation: "大爷", major: "未知", parentId: 0 },
+                { id: 2, name: "扶雪莹", gender: "女", relation: "堂妹", major: "服装", parentId: 1 },
+                { id: 8, name: "宋世界", gender: "男", relation: "表哥", major: "情报", parentId: 5 }
+            ],
+            // 时间轴线数据（完全匹配图片）
+            timeline: {
+                years: ["2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024"],
+                rows: [
+                    {
+                        label: "学习阶段",
+                        blocks: [
+                            { year: "2013", start: 6, end: 8, text: "语言", color: "yellow" },
+                            { year: "2024", start: 1, end: 12, text: "伯恩茅斯大学计算机博士 Level 8", color: "yellow" }
+                        ]
+                    },
+                    {
+                        label: "工作/活动",
+                        blocks: [
+                            { year: "2014", start: 3, end: 5, text: "海滩比赛", color: "pink" },
+                            { year: "2024", start: 8, end: 10, text: "林业局", color: "grey" }
+                        ]
+                    },
+                    {
+                        label: "日记记录",
+                        blocks: [
+                            { year: "2013", start: 6, end: 12, text: "坚持写日记记录-每年一本", color: "green" },          
+                            { year: "2024", start: 1, end: 12, text: "2024日记", color: "green" }
+                        ]
+                    },
+                    {
+                        label: "生活地点",
+                        blocks: [
+                            { year: "2013", start: 6, end: 9, text: "寄宿家庭", color: "blue" },
+                            { year: "2024", start: 11, end: 12, text: "丁王名", color: "pink" }
+                        ]
+                    }
+                ]
+            },
+            // 资产负债数据（完整录入图片内容）
+            cashflow: [
+                // 银行账户
+                { id: 1, category: "银行账户", name: "劳埃德银行账户", gbp: "£2,000.00", cny: "¥18,000.00", remark: "" },
+                { id: 2, category: "银行账户", name: "桑坦德银行账户", gbp: "£80,000.00", cny: "¥720,000.00", remark: "" },
+                { id: 3, category: "银行账户", name: "哈利法克斯银行账户", gbp: "£3,000.00", cny: "¥27,000.00", remark: "" },
+                { id: 4, category: "银行账户", name: "汇丰银行", gbp: "£1,000.00", cny: "¥9,000.00", remark: "" },
+                // 投资
+                { id: 5, category: "投资", name: "股票账户", gbp: "£1,000.00", cny: "¥99,000.00", remark: "" },
+                { id: 6, category: "投资", name: "基金账户", gbp: "£5,000.00", cny: "¥45,000.00", remark: "" },
+                { id: 7, category: "投资", name: "国债账户", gbp: "£1,000.00", cny: "¥9,000.00", remark: "" },
+                { id: 8, category: "投资", name: "微信余额", gbp: "£2,000.00", cny: "¥18,000.00", remark: "" },
+                // 房产
+                { id: 9, category: "房产", name: "英国贝尔法斯特Virginia-别墅16", gbp: "£132,500.00", cny: "¥1,192,500.00", remark: "" },
+                { id: 10, category: "房产", name: "英国纽敦阿比Armoy Gardens-别墅", gbp: "£96,000.00", cny: "¥864,000.00", remark: "" },
+                { id: 11, category: "房产", name: "中国辽宁大连第七千休所-701", gbp: "£100,000.00", cny: "¥900,000.00", remark: "" },
+                { id: 12, category: "房产", name: "中国辽宁大连香洲田园城-1028-202", gbp: "£0.00", cny: "¥0.00", remark: "" },
+                { id: 13, category: "房产", name: "中国辽宁大连金源北里-203", gbp: "£65,000.00", cny: "¥585,000.00", remark: "" },
+                { id: 14, category: "房产", name: "中国辽宁大连远洋壹中心-1004", gbp: "£110,000.00", cny: "¥990,000.00", remark: "" },
+                { id: 15, category: "房产", name: "中国河北张家口紫金城-1203", gbp: "£75,000.00", cny: "¥675,000.00", remark: "" },
+                { id: 16, category: "房产", name: "中国河北张家口银座-101", gbp: "£50,000.00", cny: "¥450,000.00", remark: "" },
+                { id: 17, category: "房产", name: "中国河北张家口家桥-农家乐", gbp: "£50,000.00", cny: "¥450,000.00", remark: "" },
+                { id: 18, category: "房产", name: "中国海南东方山海湾-1801", gbp: "£50,000.00", cny: "¥450,000.00", remark: "" },
+                { id: 19, category: "房产", name: "中国海南儋州白马井-807", gbp: "£50,000.00", cny: "¥450,000.00", remark: "" },
+                // 设备
+                { id: 20, category: "设备", name: "设备小计", gbp: "£10,000.00", cny: "¥90,000.00", remark: "" },
+                // 公司
+                { id: 21, category: "公司", name: "大连君扶科技", gbp: "£10,000.00", cny: "¥90,000.00", remark: "" },
+                { id: 22, category: "公司", name: "大连嘉华艺术", gbp: "£300,000.00", cny: "¥2,700,000.00", remark: "" },
+                // 其他
+                { id: 23, category: "其他", name: "流动现金（英）", gbp: "£4,000.00", cny: "¥36,000.00", remark: "" },
+                { id: 24, category: "其他", name: "福特翼虎汽车（英）", gbp: "£3,000.00", cny: "¥27,000.00", remark: "" },
+                { id: 25, category: "其他", name: "尼桑天籁汽车（中）", gbp: "£1,200.00", cny: "¥10,800.00", remark: "" },
+                { id: 26, category: "其他", name: "尼桑逍客汽车（中）", gbp: "£8,000.00", cny: "¥72,000.00", remark: "" },
+                { id: 27, category: "其他", name: "长安CS75", gbp: "£7,000.00", cny: "¥63,000.00", remark: "" },
+                { id: 28, category: "其他", name: "工艺品", gbp: "£3,000.00", cny: "¥27,000.00", remark: "" }
+            ],
+            family: [], art: []
+        };
+
+        let currentTab = 'family'; // 修改：默认显示数据总览
+        let editId = null;
+        let currentEditType = '';
+        let currentLifeCategory = '';
+
+        // 渲染表格主函数
+        function renderTable(tabKey) {
+            currentTab = tabKey;
+            const container = document.getElementById('tableContainer');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const year = document.getElementById('yearFilter').value;
+
+            // 移除所有tab的active类
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            // 给当前tab添加active类
+            document.querySelector(`.tab[data-tab="${tabKey}"]`).classList.add('active');
+
+            // 工作学习模块
+            if (tabKey === 'work') {
+                let filtered = appData.work.filter(item => {
+                    const matchSearch = 
+                        item.type.toLowerCase().includes(search) || 
+                        item.school.toLowerCase().includes(search) || 
+                        item.major.toLowerCase().includes(search) ||
+                        item.address.toLowerCase().includes(search) ||
+                        item.cost.toLowerCase().includes(search);
+                    const matchYear = year ? 
+                        item.startDate.includes(year) || item.endDate.includes(year) : true;
+                    return matchSearch && matchYear;
+                });
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>开始日期</th>
+                                <th>结束日期</th>
+                                <th>天数</th>
+                                <th>学校/单位</th>
+                                <th>专业</th>
+                                <th>地址</th>
+                                <th>费用/学费</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                filtered.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.type}</td>
+                            <td>${item.startDate}</td>
+                            <td>${item.endDate}</td>
+                            <td>${item.days}</td>
+                            <td>${item.school}</td>
+                            <td>${item.major}</td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.address}</td>
+                            <td>${item.cost}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editWork(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteWork(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } 
+            // 日记索引模块
+            else if (tabKey === 'diary') {
+                let filtered = appData.diary.filter(item => {
+                    const matchSearch = item.keyword.toLowerCase().includes(search) || item.remark.toLowerCase().includes(search) || item.location.toLowerCase().includes(search);
+                    const matchYear = year ? item.date.includes(year) : true;
+                    return matchSearch && matchYear;
+                });
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>地点</th>
+                                <th>日期</th>
+                                <th>星期</th>
+                                <th>关键字</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                filtered.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.location}</td>
+                            <td>${item.date}</td>
+                            <td>${item.week}</td>
+                            <td>${item.keyword}</td>
+                            <td style="max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.remark}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editDiary(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteDiary(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 资产模块
+            else if (tabKey === 'asset') {
+                let filtered = appData.asset.filter(item => {
+                    const matchSearch = 
+                        item.type.toLowerCase().includes(search) || 
+                        item.name.toLowerCase().includes(search) || 
+                        item.amount.toLowerCase().includes(search) ||
+                        item.remark.toLowerCase().includes(search);
+                    return matchSearch;
+                });
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>名称</th>
+                                <th>金额</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                filtered.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.type}</td>
+                            <td>${item.name}</td>
+                            <td>${item.amount}</td>
+                            <td style="max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.remark}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editAsset(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteAsset(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 人生档案模块
+            else if (tabKey === 'life') {
+                let html = '<div style="display: flex; gap: 20px; flex-wrap: wrap;">';
+                
+                // 海滨分类
+                html += `
+                    <div style="flex: 1; min-width: 300px;">
+                        <h3 style="margin-bottom: 10px; color: #4361ee;">${appData.life.haibin.label} (总计: ${appData.life.haibin.total} 页)</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>文件名称</th>
+                                    <th>页数</th>
+                                    <th>链接</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                appData.life.haibin.items.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.pages}</td>
+                            <td><a href="${item.url}" class="file-link" target="_blank">查看  <i class="fas fa-book-open"></a></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editLife('haibin', ${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteLife('haibin', ${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+
+                // 共同分类
+                html += `
+                    <div style="flex: 1; min-width: 300px;">
+                        <h3 style="margin-bottom: 10px; color: #4361ee;">${appData.life.common.label} (总计: ${appData.life.common.total} 页)</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>文件名称</th>
+                                    <th>页数</th>
+                                    <th>链接</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                appData.life.common.items.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.pages}</td>
+                            <td><a href="${item.url}" class="file-link" target="_blank">查看  <i class="fas fa-book-open"></a></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editLife('common', ${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteLife('common', ${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+
+                // 视频档案分类
+                html += `
+                    <div style="flex: 1; min-width: 300px;">
+                        <h3 style="margin-bottom: 10px; color: #4361ee;">${appData.life.video.label} (总计: ${appData.life.video.totalSize} MB)</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>文件名称</th>
+                                    <th>时长</th>
+                                    <th>大小(MB)</th>
+                                    <th>链接</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                appData.life.video.items.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.duration}</td>
+                            <td>${item.size}</td>
+                            <td><a href="${item.url}" class="file-link" target="_blank"><i class="fas fa-bookmark"></a></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editLife('video', ${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteLife('video', ${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+
+                // 汇总信息
+                html += `
+                    <div style="width: 100%; margin-top: 20px; padding: 15px; background: #f1f5f9; border-radius: 8px;">
+                        <h4>汇总信息</h4>
+                        <p>总页数: ${appData.life.summary.totalPages} | 更新时间: ${appData.life.summary.currentTime}</p>
+                    </div>
+                `;
+
+                html += '</div>';
+                container.innerHTML = html;
+            }
+            // 口岸记录模块
+            else if (tabKey === 'port') {
+                let filtered = appData.port.filter(item => {
+                    const matchSearch = 
+                        item.remark.toLowerCase().includes(search) || 
+                        item.location.toLowerCase().includes(search) || 
+                        item.event.toLowerCase().includes(search);
+                    const matchYear = year ? 
+                        item.startDate.includes(year) || item.endDate.includes(year) : true;
+                    return matchSearch && matchYear;
+                });
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>备注</th>
+                                <th>开始日期</th>
+                                <th>截止日期</th>
+                                <th>天数</th>
+                                <th>地点</th>
+                                <th>事件</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                filtered.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.remark}</td>
+                            <td>${item.startDate}</td>
+                            <td>${item.endDate}</td>
+                            <td>${item.days}</td>
+                            <td>${item.location}</td>
+                            <td>${item.event}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editPort(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deletePort(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 健康密保模块
+            else if (tabKey === 'health') {
+                let filtered = appData.health.filter(item => {
+                    const matchSearch = 
+                        item.member.toLowerCase().includes(search) || 
+                        item.medical.toLowerCase().includes(search);
+                    const matchYear = year ? item.year.includes(year) : true;
+                    return matchSearch && matchYear;
+                });
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>成员</th>
+                                <th>时间</th>
+                                <th>体重</th>
+                                <th>医疗情况</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                filtered.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.member}</td>
+                            <td>${item.year}</td>
+                            <td>${item.weight}</td>
+                            <td>${item.medical}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editHealth(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteHealth(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 人际关系模块
+            else if (tabKey === 'relation') {
+                // 渲染家族树
+                let html = '<div class="family-tree">';
+                html += '<h3 style="margin-bottom: 20px; color: #4361ee;">关系图</h3>';
+                html += renderFamilyTree(0);
+                html += '</div>';
+                
+                // 渲染表格
+                html += `
+                    <table style="margin-top: 20px;">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>关系</th>
+                                <th>专业/职业</th>
+                                <th>父节点ID</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                appData.relation.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.gender}</td>
+                            <td>${item.relation}</td>
+                            <td>${item.major}</td>
+                            <td>${item.parentId}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-edit" onclick="editRelation(${item.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-delete" onclick="deleteRelation(${item.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 资产负债模块
+            else if (tabKey === 'cashflow') {
+                let filtered = appData.cashflow.filter(item => {
+                    const matchSearch = 
+                        item.category.toLowerCase().includes(search) || 
+                        item.name.toLowerCase().includes(search) || 
+                        item.gbp.toLowerCase().includes(search) ||
+                        item.cny.toLowerCase().includes(search) ||
+                        (item.remark && item.remark.toLowerCase().includes(search));
+                    return matchSearch;
+                });
+
+                // 计算各类别小计
+                const totals = {
+                    '银行账户': { gbp: 0, cny: 0 },
+                    '投资': { gbp: 0, cny: 0 },
+                    '房产': { gbp: 0, cny: 0 },
+                    '设备': { gbp: 0, cny: 0 },
+                    '公司': { gbp: 0, cny: 0 },
+                    '其他': { gbp: 0, cny: 0 },
+                    '总计': { gbp: 0, cny: 0 }
+                };
+
+                // 格式化金额函数
+                function formatNumber(num) {
+                    return parseFloat(num.replace(/[^0-9.]/g, '')).toFixed(2);
+                }
+
+                // 计算各类别合计
+                filtered.forEach(item => {
+                    const gbpNum = parseFloat(formatNumber(item.gbp));
+                    const cnyNum = parseFloat(formatNumber(item.cny));
+                    
+                    if (totals[item.category]) {
+                        totals[item.category].gbp += gbpNum;
+                        totals[item.category].cny += cnyNum;
+                    }
+                    totals.总计.gbp += gbpNum;
+                    totals.总计.cny += cnyNum;
+                });
+
+                // 中文数字转换函数
+                function numberToChinese(num) {
+                    const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+                    const units = ['', '拾', '佰', '仟', '万', '拾', '佰', '仟', '亿'];
+                    const decimals = ['角', '分'];
+                    
+                    num = num.toFixed(2);
+                    const [integer, decimal] = num.split('.');
+                    
+                    let chinese = '';
+                    let zeroFlag = false;
+                    
+                    // 处理整数部分
+                    for (let i = 0; i < integer.length; i++) {
+                        const digit = integer[i];
+                        const pos = integer.length - i - 1;
+                        
+                        if (digit !== '0') {
+                            if (zeroFlag) {
+                                chinese += digits[0];
+                            }
+                            chinese += digits[digit] + units[pos];
+                            zeroFlag = false;
+                        } else {
+                            if (pos % 4 === 0 && chinese) {
+                                chinese += units[pos];
+                            }
+                            zeroFlag = true;
+                        }
+                    }
+                    
+                    // 处理小数部分
+                    if (decimal !== '00') {
+                        chinese += '点';
+                        for (let i = 0; i < decimal.length; i++) {
+                            chinese += digits[decimal[i]];
+                        }
+                    }
+                    
+                    return chinese + '元整';
+                }
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>大类</th>
+                                <th>项目名称</th>
+                                <th>英镑金额</th>
+                                <th>人民币金额</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                // 按类别分组显示
+                const categories = ['银行账户', '投资', '房产', '设备', '公司', '其他'];
+                categories.forEach(category => {
+                    const categoryItems = filtered.filter(item => item.category === category);
+                    if (categoryItems.length === 0) return;
+                    
+                    // 添加类别标题行
+                    html += `
+                        <tr class="summary-row">
+                            <td colspan="6"><strong>${category}</strong></td>
+                        </tr>
+                    `;
+                    
+                    // 添加类别下的项目
+                    categoryItems.forEach(item => {
+                        html += `
+                            <tr>
+                                <td>${item.category}</td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.name}</td>
+                                <td>${item.gbp}</td>
+                                <td>${item.cny}</td>
+                                <td>${item.remark || '-'}</td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="btn btn-edit" onclick="editCashflow(${item.id})"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-delete" onclick="deleteCashflow(${item.id})"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // 添加类别小计行
+                    html += `
+                        <tr class="total-row">
+                            <td colspan="2"><strong>${category} 小计</strong></td>
+                            <td><strong>£${totals[category].gbp.toFixed(2)}</strong></td>
+                            <td><strong>¥${totals[category].cny.toFixed(2)}</strong></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    `;
+                });
+
+                // 添加总计行
+                html += `
+                    <tr class="grand-total-row">
+                        <td colspan="2"><strong>总计</strong></td>
+                        <td><strong>£${totals.总计.gbp.toFixed(2)}</strong></td>
+                        <td><strong>¥${totals.总计.cny.toFixed(2)}</strong></td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr class="grand-total-row">
+                        <td colspan="6"><strong>中文大写：${numberToChinese(totals.总计.cny)}</strong></td>
+                    </tr>
+                `;
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+            // 时间轴线模块
+            else if (tabKey === 'timeline') {
+                let html = '<div class="timeline-container">';
+                
+                // 年份行
+                html += '<div class="timeline-year-row">';
+                html += '<div class="timeline-year-header">始</div>';
+                appData.timeline.years.forEach(year => {
+                    html += '<div class="timeline-months">';
+                    for (let i = 1; i <= 12; i++) {
+                        html += `<div class="timeline-month-cell">${i}月</div>`;
+                    }
+                    html += '</div>';
+                });
+                html += '</div>';
+                
+                // 内容行
+                appData.timeline.rows.forEach(row => {
+                    html += '<div class="timeline-content-row">';
+                    html += `<div class="timeline-content-label">${row.label}</div>`;
+                    html += '<div class="timeline-content-cells" style="position: relative; height: 30px;">';
+                    
+                    // 计算每个年份的宽度比例
+                    const yearWidth = 100 / appData.timeline.years.length;
+                    
+                    row.blocks.forEach(block => {
+                        const yearIndex = appData.timeline.years.indexOf(block.year);
+                        const startMonth = block.start;
+                        const endMonth = block.end;
+                        
+                        // 计算位置和宽度
+                        const yearStart = yearIndex * yearWidth;
+                        const monthWidth = yearWidth / 12;
+                        const left = yearStart + (startMonth - 1) * monthWidth;
+                        const width = (endMonth - startMonth + 1) * monthWidth;
+                        
+                        html += `
+                            <div class="timeline-block color-${block.color}" 
+                                 style="left: ${left}%; width: ${width}%;">
+                                ${block.text}
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div></div>';
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+            }
+            // 数据总览模块（新增核心代码）
+            else if (tabKey === 'family') {
+                // 计算各模块数据统计
+                const lifeTotalItems = appData.life.haibin.items.length + appData.life.common.items.length + appData.life.video.items.length;
+                const diaryTotal = appData.diary.length;
+                const workTotal = appData.work.length;
+                const portTotal = appData.port.length;
+                const assetTotal = appData.asset.length;
+                const healthTotal = appData.health.length;
+                const relationTotal = appData.relation.length;
+                const cashflowTotal = appData.cashflow.length;
+                const timelineRowsTotal = appData.timeline.rows.length;
+
+                let html = `
+                    <div style="padding: 20px;">
+                        <h2 style="color: #4361ee; margin-bottom: 24px; text-align: center;">人生档案数据总览</h2>
+                        <div class="overview-grid">
+                            <!-- 人生档案 -->
+                            <div class="overview-card" onclick="renderTable('life')">
+                                <h3><i class="fas fa-file-alt"></i> ①人生档案</h3>
+                                <div class="count">${lifeTotalItems} 个文件</div>
+                                <div class="desc">包含海滨(${appData.life.haibin.items.length})、共同(${appData.life.common.items.length})、视频(${appData.life.video.items.length})三类档案</div>
+                            </div>
+                            <!-- 日记索引 -->
+                            <div class="overview-card" onclick="renderTable('diary')">
+                                <h3><i class="fas fa-book"></i> ②日记索引</h3>
+                                <div class="count">${diaryTotal} 条记录</div>
+                                <div class="desc">记录人生重要时刻、地点和关键事件</div>
+                            </div>
+                            <!-- 工作学习 -->
+                            <div class="overview-card" onclick="renderTable('work')">
+                                <h3><i class="fas fa-graduation-cap"></i> ③工作学习</h3>
+                                <div class="count">${workTotal} 条记录</div>
+                                <div class="desc">涵盖学习阶段、工作经历、费用等信息</div>
+                            </div>
+                            <!-- 口岸记录 -->
+                            <div class="overview-card" onclick="renderTable('port')">
+                                <h3><i class="fas fa-globe"></i> ④口岸记录</h3>
+                                <div class="count">${portTotal} 条记录</div>
+                                <div class="desc">出入境记录、停留天数、地点和事件</div>
+                            </div>
+                            <!-- 电子产品 -->
+                            <div class="overview-card" onclick="renderTable('asset')">
+                                <h3><i class="fas fa-laptop"></i> ⑤电子产品</h3>
+                                <div class="count">${assetTotal} 条记录</div>
+                                <div class="desc">电脑、手机等电子设备资产信息</div>
+                            </div>
+                            <!-- 健康密保 -->
+                            <div class="overview-card" onclick="renderTable('health')">
+                                <h3><i class="fas fa-heartbeat"></i> ⑥健康密保</h3>
+                                <div class="count">${healthTotal} 条记录</div>
+                                <div class="desc">体重、医疗情况等健康相关信息</div>
+                            </div>
+                            <!-- 人际关系 -->
+                            <div class="overview-card" onclick="renderTable('relation')">
+                                <h3><i class="fas fa-users"></i> ⑦人际关系</h3>
+                                <div class="count">${relationTotal} 位成员</div>
+                                <div class="desc">家族成员关系、职业等信息展示</div>
+                            </div>
+                            <!-- 资产负债 -->
+                            <div class="overview-card" onclick="renderTable('cashflow')">
+                                <h3><i class="fas fa-coins"></i> ⑧资产负债</h3>
+                                <div class="count">${cashflowTotal} 项资产</div>
+                                <div class="desc">银行账户、房产、投资等资产信息</div>
+                            </div>
+                            <!-- 时间轴线 -->
+                            <div class="overview-card" onclick="renderTable('timeline')">
+                                <h3><i class="fas fa-timeline"></i> ⑨时间轴线</h3>
+                                <div class="count">${timelineRowsTotal} 个维度</div>
+                                <div class="desc">学习、工作、生活等时间轴可视化</div>
+                            </div>
+                        </div>
+                        <!-- 整体统计 -->
+                        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 12px; text-align: center;">
+                            <h3 style="color: #2d3748; margin-bottom: 12px;">
+                                <i class="fas fa-chart-pie"></i> 整体数据统计
+                            </h3>
+                            <p style="font-size: 16px; color: #4a5568;">
+                                总记录数：${lifeTotalItems + diaryTotal + workTotal + portTotal + assetTotal + healthTotal + relationTotal + cashflowTotal} 条 | 
+                                数据最后更新：${new Date().toLocaleString()}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML = html;
+            }
+            // 其他模块暂时显示空提示
+            else {
+                container.innerHTML = `<div class="empty-tip">${document.querySelector(`.tab[data-tab="${tabKey}"]`).textContent} 模块暂无数据</div>`;
+            }
+        }
+
+        // 渲染家族树递归函数
+        function renderFamilyTree(parentId) {
+            const children = appData.relation.filter(item => item.parentId === parentId);
+            if (children.length === 0) return '';
+            
+            let html = '<div class="tree-children">';
+            children.forEach(child => {
+                html += '<div class="tree-node">';
+                html += `<div class="tree-person ${child.gender === '男' ? 'male' : child.gender === '女' ? 'female' : 'unknown'}">`;
+                html += `<div>${child.name}</div>`;
+                html += `<div class="relation-tag">${child.relation}</div>`;
+                if (child.major) html += `<div class="major-tag">${child.major}</div>`;
+                html += '</div>';
+                html += renderFamilyTree(child.id);
+                html += '</div>';
+            });
+            html += '</div>';
+            
+            return html;
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 修改：初始化渲染数据总览模块
+            renderTable('family');
+            
+            // 绑定tab切换事件
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    renderTable(this.dataset.tab);
+                });
+            });
+            
+            // 绑定搜索和筛选事件
+            document.getElementById('searchInput').addEventListener('input', function() {
+                renderTable(currentTab);
+            });
+            document.getElementById('yearFilter').addEventListener('change', function() {
+                renderTable(currentTab);
+            });
+            
+            // 绑定新增按钮事件
+            document.getElementById('addBtn').addEventListener('click', function() {
+                if (currentTab === 'work') {
+                    document.getElementById('workModalTitle').textContent = '新增学习/工作记录';
+                    document.getElementById('workModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'diary') {
+                    document.getElementById('modalTitle').textContent = '新增日记';
+                    document.getElementById('editModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'asset') {
+                    document.getElementById('assetModalTitle').textContent = '新增资产/负债记录';
+                    document.getElementById('assetModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'life') {
+                    document.getElementById('lifeModalTitle').textContent = '新增档案记录';
+                    document.getElementById('lifeModal').style.display = 'flex';
+                    editId = null;
+                    currentLifeCategory = 'haibin';
+                    document.getElementById('lifeCategory').value = 'haibin';
+                } else if (currentTab === 'port') {
+                    document.getElementById('portModalTitle').textContent = '新增口岸记录';
+                    document.getElementById('portModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'health') {
+                    document.getElementById('healthModalTitle').textContent = '新增健康记录';
+                    document.getElementById('healthModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'relation') {
+                    document.getElementById('relationModalTitle').textContent = '新增家族成员';
+                    document.getElementById('relationModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'cashflow') {
+                    document.getElementById('cashflowModalTitle').textContent = '新增资产负债记录';
+                    document.getElementById('cashflowModal').style.display = 'flex';
+                    editId = null;
+                } else if (currentTab === 'family') {
+                    alert('请先选择具体的模块后再点击新增按钮！');
+                }
+            });
+            
+            // 绑定取消按钮事件
+            document.getElementById('cancelBtn').addEventListener('click', function() {
+                document.getElementById('editModal').style.display = 'none';
+            });
+            document.getElementById('workCancelBtn').addEventListener('click', function() {
+                document.getElementById('workModal').style.display = 'none';
+            });
+            document.getElementById('assetCancelBtn').addEventListener('click', function() {
+                document.getElementById('assetModal').style.display = 'none';
+            });
+            document.getElementById('lifeCancelBtn').addEventListener('click', function() {
+                document.getElementById('lifeModal').style.display = 'none';
+            });
+            document.getElementById('portCancelBtn').addEventListener('click', function() {
+                document.getElementById('portModal').style.display = 'none';
+            });
+            document.getElementById('healthCancelBtn').addEventListener('click', function() {
+                document.getElementById('healthModal').style.display = 'none';
+            });
+            document.getElementById('relationCancelBtn').addEventListener('click', function() {
+                document.getElementById('relationModal').style.display = 'none';
+            });
+            document.getElementById('cashflowCancelBtn').addEventListener('click', function() {
+                document.getElementById('cashflowModal').style.display = 'none';
+            });
+            
+            // 绑定保存按钮事件
+            document.getElementById('saveBtn').addEventListener('click', saveDiary);
+            document.getElementById('workSaveBtn').addEventListener('click', saveWork);
+            document.getElementById('assetSaveBtn').addEventListener('click', saveAsset);
+            document.getElementById('lifeSaveBtn').addEventListener('click', saveLife);
+            document.getElementById('portSaveBtn').addEventListener('click', savePort);
+            document.getElementById('healthSaveBtn').addEventListener('click', saveHealth);
+            document.getElementById('relationSaveBtn').addEventListener('click', saveRelation);
+            document.getElementById('cashflowSaveBtn').addEventListener('click', saveCashflow);
+            
+            // 导入导出按钮事件
+            document.getElementById('backupBtn').addEventListener('click', backupData);
+            document.getElementById('importBtn').addEventListener('click', function() {
+                document.getElementById('importFile').click();
+            });
+            document.getElementById('importFile').addEventListener('change', importData);
+        });
+
+        // 日记编辑相关函数
+        function editDiary(id) {
+            editId = id;
+            const item = appData.diary.find(item => item.id === id);
+            if (item) {
+                document.getElementById('modalTitle').textContent = '编辑日记';
+                document.getElementById('editLocation').value = item.location;
+                document.getElementById('editDate').value = item.date;
+                document.getElementById('editWeek').value = item.week;
+                document.getElementById('editKeyword').value = item.keyword;
+                document.getElementById('editRemark').value = item.remark;
+                document.getElementById('editModal').style.display = 'flex';
+            }
+        }
+
+        function deleteDiary(id) {
+            if (confirm('确定要删除这条日记记录吗？')) {
+                appData.diary = appData.diary.filter(item => item.id !== id);
+                renderTable('diary');
+            }
+        }
+
+        function saveDiary() {
+            const location = document.getElementById('editLocation').value;
+            const date = document.getElementById('editDate').value;
+            const week = document.getElementById('editWeek').value;
+            const keyword = document.getElementById('editKeyword').value;
+            const remark = document.getElementById('editRemark').value;
+            
+            if (!location || !date) {
+                alert('地点和日期不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.diary.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.diary[index] = {
+                        id: editId,
+                        location,
+                        date,
+                        week,
+                        keyword,
+                        remark
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.diary.length > 0 ? Math.max(...appData.diary.map(item => item.id)) + 1 : 1;
+                appData.diary.push({
+                    id: newId,
+                    location,
+                    date,
+                    week,
+                    keyword,
+                    remark
+                });
+            }
+            
+            document.getElementById('editModal').style.display = 'none';
+            renderTable('diary');
+        }
+
+        // 工作学习编辑相关函数
+        function editWork(id) {
+            editId = id;
+            const item = appData.work.find(item => item.id === id);
+            if (item) {
+                document.getElementById('workModalTitle').textContent = '编辑学习/工作记录';
+                document.getElementById('workType').value = item.type;
+                document.getElementById('workStartDate').value = item.startDate;
+                document.getElementById('workEndDate').value = item.endDate;
+                document.getElementById('workDays').value = item.days;
+                document.getElementById('workSchool').value = item.school;
+                document.getElementById('workMajor').value = item.major;
+                document.getElementById('workAddress').value = item.address;
+                document.getElementById('workCost').value = item.cost;
+                document.getElementById('workModal').style.display = 'flex';
+            }
+        }
+
+        function deleteWork(id) {
+            if (confirm('确定要删除这条学习/工作记录吗？')) {
+                appData.work = appData.work.filter(item => item.id !== id);
+                renderTable('work');
+            }
+        }
+
+        function saveWork() {
+            const type = document.getElementById('workType').value;
+            const startDate = document.getElementById('workStartDate').value;
+            const endDate = document.getElementById('workEndDate').value;
+            const days = document.getElementById('workDays').value;
+            const school = document.getElementById('workSchool').value;
+            const major = document.getElementById('workMajor').value;
+            const address = document.getElementById('workAddress').value;
+            const cost = document.getElementById('workCost').value;
+            
+            if (!type || !startDate || !endDate) {
+                alert('类型、开始日期和结束日期不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.work.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.work[index] = {
+                        id: editId,
+                        type,
+                        startDate,
+                        endDate,
+                        days,
+                        school,
+                        major,
+                        address,
+                        cost
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.work.length > 0 ? Math.max(...appData.work.map(item => item.id)) + 1 : 1;
+                appData.work.push({
+                    id: newId,
+                    type,
+                    startDate,
+                    endDate,
+                    days,
+                    school,
+                    major,
+                    address,
+                    cost
+                });
+            }
+            
+            document.getElementById('workModal').style.display = 'none';
+            renderTable('work');
+        }
+
+        // 资产编辑相关函数
+        function editAsset(id) {
+            editId = id;
+            const item = appData.asset.find(item => item.id === id);
+            if (item) {
+                document.getElementById('assetModalTitle').textContent = '编辑资产/负债记录';
+                document.getElementById('assetType').value = item.type;
+                document.getElementById('assetName').value = item.name;
+                document.getElementById('assetAmount').value = item.amount;
+                document.getElementById('assetRemark').value = item.remark;
+                document.getElementById('assetModal').style.display = 'flex';
+            }
+        }
+
+        function deleteAsset(id) {
+            if (confirm('确定要删除这条资产记录吗？')) {
+                appData.asset = appData.asset.filter(item => item.id !== id);
+                renderTable('asset');
+            }
+        }
+
+        function saveAsset() {
+            const type = document.getElementById('assetType').value;
+            const name = document.getElementById('assetName').value;
+            const amount = document.getElementById('assetAmount').value;
+            const remark = document.getElementById('assetRemark').value;
+            
+            if (!type || !name) {
+                alert('类型和名称不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.asset.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.asset[index] = {
+                        id: editId,
+                        type,
+                        name,
+                        amount,
+                        remark
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.asset.length > 0 ? Math.max(...appData.asset.map(item => item.id)) + 1 : 1;
+                appData.asset.push({
+                    id: newId,
+                    type,
+                    name,
+                    amount,
+                    remark
+                });
+            }
+            
+            document.getElementById('assetModal').style.display = 'none';
+            renderTable('asset');
+        }
+
+        // 人生档案编辑相关函数
+        function editLife(category, id) {
+            editId = id;
+            currentLifeCategory = category;
+            const item = appData.life[category].items.find(item => item.id === id);
+            if (item) {
+                document.getElementById('lifeModalTitle').textContent = '编辑档案记录';
+                document.getElementById('lifeCategory').value = category;
+                document.getElementById('lifeFileName').value = item.name;
+                document.getElementById('lifeFileUrl').value = item.url;
+                if (category === 'video') {
+                    document.getElementById('lifePages').value = item.size || '';
+                    document.getElementById('lifeDuration').value = item.duration || '';
+                } else {
+                    document.getElementById('lifePages').value = item.pages || '';
+                    document.getElementById('lifeDuration').value = '';
+                }
+                document.getElementById('lifeModal').style.display = 'flex';
+            }
+        }
+
+        function deleteLife(category, id) {
+            if (confirm('确定要删除这条档案记录吗？')) {
+                appData.life[category].items = appData.life[category].items.filter(item => item.id !== id);
+                renderTable('life');
+            }
+        }
+
+        function saveLife() {
+            const category = document.getElementById('lifeCategory').value;
+            const name = document.getElementById('lifeFileName').value;
+            const url = document.getElementById('lifeFileUrl').value;
+            const pages = document.getElementById('lifePages').value;
+            const duration = document.getElementById('lifeDuration').value;
+            
+            if (!name || !url) {
+                alert('文件名称和文件链接不能为空！');
+                return;
+            }
+            
+            const newItem = {
+                id: editId || (appData.life[category].items.length > 0 ? Math.max(...appData.life[category].items.map(item => item.id)) + 1 : 1),
+                name,
+                url
+            };
+            
+            if (category === 'video') {
+                newItem.size = pages;
+                newItem.duration = duration;
+            } else {
+                newItem.pages = pages;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.life[category].items.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.life[category].items[index] = newItem;
+                }
+            } else {
+                // 新增模式
+                appData.life[category].items.push(newItem);
+            }
+            
+            document.getElementById('lifeModal').style.display = 'none';
+            renderTable('life');
+        }
+
+        // 口岸记录编辑相关函数
+        function editPort(id) {
+            editId = id;
+            const item = appData.port.find(item => item.id === id);
+            if (item) {
+                document.getElementById('portModalTitle').textContent = '编辑口岸记录';
+                document.getElementById('portRemark').value = item.remark;
+                document.getElementById('portStartDate').value = item.startDate;
+                document.getElementById('portEndDate').value = item.endDate;
+                document.getElementById('portDays').value = item.days;
+                document.getElementById('portLocation').value = item.location;
+                document.getElementById('portEvent').value = item.event;
+                document.getElementById('portModal').style.display = 'flex';
+            }
+        }
+
+        function deletePort(id) {
+            if (confirm('确定要删除这条口岸记录吗？')) {
+                appData.port = appData.port.filter(item => item.id !== id);
+                renderTable('port');
+            }
+        }
+
+        function savePort() {
+            const remark = document.getElementById('portRemark').value;
+            const startDate = document.getElementById('portStartDate').value;
+            const endDate = document.getElementById('portEndDate').value;
+            const days = document.getElementById('portDays').value;
+            const location = document.getElementById('portLocation').value;
+            const event = document.getElementById('portEvent').value;
+            
+            if (!remark || !startDate || !endDate) {
+                alert('备注、开始日期和截止日期不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.port.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.port[index] = {
+                        id: editId,
+                        remark,
+                        startDate,
+                        endDate,
+                        days,
+                        location,
+                        event
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.port.length > 0 ? Math.max(...appData.port.map(item => item.id)) + 1 : 1;
+                appData.port.push({
+                    id: newId,
+                    remark,
+                    startDate,
+                    endDate,
+                    days,
+                    location,
+                    event
+                });
+            }
+            
+            document.getElementById('portModal').style.display = 'none';
+            renderTable('port');
+        }
+
+        // 健康记录编辑相关函数
+        function editHealth(id) {
+            editId = id;
+            const item = appData.health.find(item => item.id === id);
+            if (item) {
+                document.getElementById('healthModalTitle').textContent = '编辑健康记录';
+                document.getElementById('healthMember').value = item.member;
+                document.getElementById('healthYear').value = item.year;
+                document.getElementById('healthWeight').value = item.weight;
+                document.getElementById('healthMedical').value = item.medical;
+                document.getElementById('healthModal').style.display = 'flex';
+            }
+        }
+
+        function deleteHealth(id) {
+            if (confirm('确定要删除这条健康记录吗？')) {
+                appData.health = appData.health.filter(item => item.id !== id);
+                renderTable('health');
+            }
+        }
+
+        function saveHealth() {
+            const member = document.getElementById('healthMember').value;
+            const year = document.getElementById('healthYear').value;
+            const weight = document.getElementById('healthWeight').value;
+            const medical = document.getElementById('healthMedical').value;
+            
+            if (!member || !year) {
+                alert('成员和时间不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.health.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.health[index] = {
+                        id: editId,
+                        member,
+                        year,
+                        weight,
+                        medical
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.health.length > 0 ? Math.max(...appData.health.map(item => item.id)) + 1 : 1;
+                appData.health.push({
+                    id: newId,
+                    member,
+                    year,
+                    weight,
+                    medical
+                });
+            }
+            
+            document.getElementById('healthModal').style.display = 'none';
+            renderTable('health');
+        }
+
+        // 人际关系编辑相关函数
+        function editRelation(id) {
+            editId = id;
+            const item = appData.relation.find(item => item.id === id);
+            if (item) {
+                document.getElementById('relationModalTitle').textContent = '编辑家族成员';
+                document.getElementById('relationName').value = item.name;
+                document.getElementById('relationGender').value = item.gender;
+                document.getElementById('relationShip').value = item.relation;
+                document.getElementById('relationMajor').value = item.major;
+                document.getElementById('relationParentId').value = item.parentId;
+                document.getElementById('relationModal').style.display = 'flex';
+            }
+        }
+
+        function deleteRelation(id) {
+            if (confirm('确定要删除这位家族成员吗？删除后子节点也会被移除！')) {
+                // 递归删除所有子节点
+                function deleteChildren(parentId) {
+                    const children = appData.relation.filter(item => item.parentId === parentId);
+                    children.forEach(child => {
+                        deleteChildren(child.id);
+                        appData.relation = appData.relation.filter(item => item.id !== child.id);
+                    });
+                }
+                
+                deleteChildren(id);
+                appData.relation = appData.relation.filter(item => item.id !== id);
+                renderTable('relation');
+            }
+        }
+
+        function saveRelation() {
+            const name = document.getElementById('relationName').value;
+            const gender = document.getElementById('relationGender').value;
+            const relation = document.getElementById('relationShip').value;
+            const major = document.getElementById('relationMajor').value;
+            const parentId = parseInt(document.getElementById('relationParentId').value) || 0;
+            
+            if (!name || !relation) {
+                alert('姓名和关系不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.relation.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.relation[index] = {
+                        id: editId,
+                        name,
+                        gender,
+                        relation,
+                        major,
+                        parentId
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.relation.length > 0 ? Math.max(...appData.relation.map(item => item.id)) + 1 : 1;
+                appData.relation.push({
+                    id: newId,
+                    name,
+                    gender,
+                    relation,
+                    major,
+                    parentId
+                });
+            }
+            
+            document.getElementById('relationModal').style.display = 'none';
+            renderTable('relation');
+        }
+
+        // 资产负债编辑相关函数
+        function editCashflow(id) {
+            editId = id;
+            const item = appData.cashflow.find(item => item.id === id);
+            if (item) {
+                document.getElementById('cashflowModalTitle').textContent = '编辑资产负债记录';
+                document.getElementById('cashflowCategory').value = item.category;
+                document.getElementById('cashflowName').value = item.name;
+                document.getElementById('cashflowGbp').value = item.gbp;
+                document.getElementById('cashflowCny').value = item.cny;
+                document.getElementById('cashflowRemark').value = item.remark || '';
+                document.getElementById('cashflowModal').style.display = 'flex';
+            }
+        }
+
+        function deleteCashflow(id) {
+            if (confirm('确定要删除这条资产负债记录吗？')) {
+                appData.cashflow = appData.cashflow.filter(item => item.id !== id);
+                renderTable('cashflow');
+            }
+        }
+
+        function saveCashflow() {
+            const category = document.getElementById('cashflowCategory').value;
+            const name = document.getElementById('cashflowName').value;
+            const gbp = document.getElementById('cashflowGbp').value;
+            const cny = document.getElementById('cashflowCny').value;
+            const remark = document.getElementById('cashflowRemark').value;
+            
+            if (!category || !name || !gbp || !cny) {
+                alert('大类、项目名称、英镑金额和人民币金额不能为空！');
+                return;
+            }
+            
+            if (editId) {
+                // 编辑模式
+                const index = appData.cashflow.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    appData.cashflow[index] = {
+                        id: editId,
+                        category,
+                        name,
+                        gbp,
+                        cny,
+                        remark
+                    };
+                }
+            } else {
+                // 新增模式
+                const newId = appData.cashflow.length > 0 ? Math.max(...appData.cashflow.map(item => item.id)) + 1 : 1;
+                appData.cashflow.push({
+                    id: newId,
+                    category,
+                    name,
+                    gbp,
+                    cny,
+                    remark
+                });
+            }
+            
+            document.getElementById('cashflowModal').style.display = 'none';
+            renderTable('cashflow');
+        }
+
+        // 数据备份和导入
+        function backupData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = '人生档案数据_' + new Date().toLocaleDateString() + '.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    appData = importedData;
+                    alert('数据导入成功！');
+                    renderTable(currentTab);
+                } catch (error) {
+                    alert('数据导入失败，请检查文件格式！');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
